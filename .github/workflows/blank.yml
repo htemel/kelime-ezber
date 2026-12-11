@@ -21,24 +21,19 @@ jobs:
 
       - name: Gradle Kur
         uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.7'
 
-      - name: Gradlew Dosyasini Bul ve APK Uret
+      - name: Proje Konumunu Duzelt ve APK Uret
         run: |
-          # Gradlew dosyasinin nerede oldugunu bul ve calistirma izni ver
-          find . -name "gradlew" -exec chmod +x {} \;
-          
-          # Eger KelimeEzber klasoru icindeyse oraya girerek derle, degilse kok dizinden derle
+          # Eger dosyalar KelimeEzber klasorunun icindeyse ana dizine tasi
           if [ -d "KelimeEzber" ]; then
-            cd KelimeEzber
-            ./gradlew assembleDebug --no-daemon
-          else
-            ./gradlew assembleDebug --no-daemon
+            cp -r KelimeEzber/* .
           fi
+          
+          # Gradle ile dogrudan debug APK derle
+          gradle assembleDebug --no-daemon
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
           name: KelimeEzber-APK
-          path: '**/outputs/apk/debug/app-debug.apk'
+          path: app/build/outputs/apk/debug/app-debug.apk
