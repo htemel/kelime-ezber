@@ -8,67 +8,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./KelimeEzber
 
     steps:
       - name: Kodlari Cikar
         uses: actions/checkout@v4
-
-      - name: Klasor Yapisini ve Eksik Dosyalari Otomatik Duzelt
-        run: |
-          # 1. settings.gradle.kts olustur
-          cat << 'EOF' > settings.gradle.kts
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "KelimeEzber"
-          include(":app")
-          EOF
-
-          # 2. Kok build.gradle.kts olustur (Kotlin 2.0.21 & AGP 8.7.2)
-          cat << 'EOF' > build.gradle.kts
-          plugins {
-              id("com.android.application") version "8.7.2" apply false
-              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
-              id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
-              id("org.jetbrains.kotlin.plugin.serialization") version "2.0.21" apply false
-              id("com.google.devtools.ksp") version "2.0.21-1.0.27" apply false
-          }
-          EOF
-
-          # 3. gradle.properties olustur
-          cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          kotlin.code.style=official
-          android.nonTransitiveRClass=true
-          EOF
-
-          # 4. MatchingScreen.kt.txt uzantisini .kt yap
-          if [ -f "ui/screens/MatchingScreen.kt.txt" ]; then
-              mv "ui/screens/MatchingScreen.kt.txt" "ui/screens/MatchingScreen.kt"
-          fi
-
-          # 5. data, domain, ui klasorlerini Android standart dizinine tasi
-          mkdir -p app/src/main/java/com/ornek/kelimeezber
-          for dir in data domain ui; do
-              if [ -d "$dir" ]; then
-                  cp -r "$dir" app/src/main/java/com/ornek/kelimeezber/
-              fi
-          done
 
       - name: JDK 17 Kur
         uses: actions/setup-java@v4
@@ -79,13 +22,15 @@ jobs:
       - name: Gradle Kur
         uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.7'
 
-      - name: Birim Testlerini Calistir ve Debug APK Uret
-        run: gradle testDebugUnitTest assembleDebug
+      - name: Izolasyon ve Debug APK Uret
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
           name: KelimeEzber-APK
-          path: KelimeEzber/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
