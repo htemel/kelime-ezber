@@ -19,18 +19,22 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Gradle Kur
-        uses: gradle/actions/setup-gradle@v3
+      - name: Android SDK ve Build-Tools Kur
+        uses: android-actions/setup-android@v3
 
-      - name: Proje Konumunu Duzelt ve APK Uret
+      - name: Proje Konumunu Duzelt ve Gradle Wrapper Olustur
         run: |
           # Eger dosyalar KelimeEzber klasorunun icindeyse ana dizine tasi
           if [ -d "KelimeEzber" ]; then
             cp -r KelimeEzber/* .
           fi
-          
-          # Gradle ile dogrudan debug APK derle
-          gradle assembleDebug --no-daemon
+
+          # Gradle Wrapper olustur ki gradlew komutu calisabilsin
+          gradle wrapper --gradle-version 8.7
+          chmod +x gradlew
+
+      - name: Debug APK Uret
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
